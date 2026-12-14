@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Chip } from "@mui/material";
 
-// One horizontally scrolling row of category chips.
+// Category chips wrapped onto as many lines as needed, so every category is visible.
 // No category selected means "all".
 const FilterBar = ({ categories, selectedCategories, onCategoryChange }) => {
     const toggle = (category) => {
@@ -12,20 +12,15 @@ const FilterBar = ({ categories, selectedCategories, onCategoryChange }) => {
         );
     };
 
-    const chipSx = { flexShrink: 0, fontSize: "0.9rem", height: 34, borderRadius: "17px" };
+    const chipSx = { fontSize: "0.9rem", height: 34, borderRadius: "17px" };
 
     return (
         <Box
             sx={{
                 display: "flex",
+                flexWrap: "wrap",
                 gap: 1,
-                overflowX: "auto",
                 py: 1,
-                mx: -1,
-                px: 1,
-                scrollbarWidth: "none",
-                "&::-webkit-scrollbar": { display: "none" },
-                WebkitOverflowScrolling: "touch",
             }}
         >
             <Chip

@@ -289,7 +289,7 @@ const HomePage = () => {
                 </MuiAlert>
             </Snackbar>
 
-            {/* Sticky header: title row, search, categories */}
+            {/* Sticky header: title row and search */}
             <Box
                 sx={{
                     position: "sticky",
@@ -299,8 +299,6 @@ const HomePage = () => {
                     mx: -1,
                     px: 1,
                     pt: "env(safe-area-inset-top)",
-                    borderBottom: hasRecipes ? 1 : 0,
-                    borderColor: "divider",
                 }}
             >
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", py: 0.5 }}>
@@ -316,16 +314,22 @@ const HomePage = () => {
                 </Box>
 
                 {hasRecipes && (
-                    <>
+                    <Box sx={{ pb: 1 }}>
                         <SearchBar searchValue={searchValue} onSearchChange={setSearchValue} />
-                        <FilterBar
-                            categories={categories}
-                            selectedCategories={selectedCategories}
-                            onCategoryChange={setSelectedCategories}
-                        />
-                    </>
+                    </Box>
                 )}
             </Box>
+
+            {/* All categories, wrapped; scrolls away with the list so it doesn't cover it */}
+            {hasRecipes && (
+                <Box sx={{ borderBottom: 1, borderColor: "divider", mx: -1, px: 1 }}>
+                    <FilterBar
+                        categories={categories}
+                        selectedCategories={selectedCategories}
+                        onCategoryChange={setSelectedCategories}
+                    />
+                </Box>
+            )}
 
             {hasRecipes && filteredRecipes.length > 0 && (
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", my: 1 }}>
