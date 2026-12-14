@@ -16,8 +16,7 @@ import {
     Typography,
     Badge,
     CircularProgress,
-    Checkbox,
-    FormControlLabel
+    Switch
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
@@ -187,7 +186,6 @@ const UserMenu = ({ user,setUser, fullscreenMode, setFullscreenMode }) => {
                 open={Boolean(menuAnchor)}
                 onClose={handleMenuClose}
                 sx={{
-                    direction: "rtl", // Ensure RTL alignment
                     "& .MuiPaper-root": {
                         backgroundColor: "#f0f8ff", // Match AddRecipeMenu background
                         minWidth: 150,
@@ -229,18 +227,15 @@ const UserMenu = ({ user,setUser, fullscreenMode, setFullscreenMode }) => {
                 )}
 
                 {/* Fullscreen Recipe Mode Toggle */}
-                <MenuItem sx={{ minHeight: "5px", padding: 0 }}>
-                    <FormControlLabel
-                        control={
-                            <Checkbox
-                                checked={fullscreenMode}
-                                onChange={(e) => setFullscreenMode(e.target.checked)}
-                                size="small"
-                            />
-                        }
-                        label="מתכון במסך מלא"
-                        sx={{ fontSize: "0.875rem", margin: 0 }}
-                    />
+                {/* Same padding as the other items so the text lines up; switch sits at the far end */}
+                <MenuItem
+                    onClick={() => setFullscreenMode(!fullscreenMode)}
+                    role="menuitemcheckbox"
+                    aria-checked={fullscreenMode}
+                    sx={{ minHeight: "5px", justifyContent: "space-between", gap: 2, py: 0.25 }}
+                >
+                    מתכון במסך מלא
+                    <Switch checked={fullscreenMode} size="small" tabIndex={-1} sx={{ pointerEvents: "none" }} />
                 </MenuItem>
                 <MenuItem onClick={() => {localStorage.removeItem("recipesMyWay"); window.location.reload();}} sx={{ justifyContent: "left", minHeight: "5px"}}>
                     התנתק

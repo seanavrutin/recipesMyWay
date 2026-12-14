@@ -47,7 +47,6 @@ const HomePage = () => {
     const [deleteTargetId, setDeleteTargetId] = useState(null);
     const [fullscreenMode, setFullscreenMode] = useState(true);
     const [fullscreenRecipe, setFullscreenRecipe] = useState(null);
-    const [isClosingWithAnimation, setIsClosingWithAnimation] = useState(false);
 
     const fetchCalled = useRef(false);
 
@@ -211,13 +210,9 @@ const HomePage = () => {
         }
     };
 
-    const handleCloseFullscreen = () => {
-        setIsClosingWithAnimation(true);
-        setTimeout(() => {
-            setFullscreenRecipe(null);
-            setIsClosingWithAnimation(false);
-        }, 300); // Wait for animation to complete
-    };
+    // Close instantly: the system back gesture already animates on its own,
+    // and a slide-out on top of it looked like a second, leftover close.
+    const handleCloseFullscreen = () => setFullscreenRecipe(null);
 
     const handleSortAlphabet = () => {
         if (sortType === "alphabet") {
@@ -425,14 +420,10 @@ const HomePage = () => {
                         backgroundColor: "#f0f8ff",
                         zIndex: 1300,
                         overflow: "hidden",
-                        animation: isClosingWithAnimation ? "slideOut 0.3s ease-in" : "slideIn 0.3s ease-out",
+                        animation: "slideIn 0.3s ease-out",
                         "@keyframes slideIn": {
                             "0%": { transform: "translateY(100%)" },
                             "100%": { transform: "translateY(0)" },
-                        },
-                        "@keyframes slideOut": {
-                            "0%": { transform: "translateY(0)" },
-                            "100%": { transform: "translateY(100%)" },
                         },
                     }}
                 >
