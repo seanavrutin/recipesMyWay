@@ -17,7 +17,7 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import useBackClose from "../hooks/useBackClose";
 
-const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false, onCloseFullscreen, fullscreenMode, onOpenFullscreen }) => {
+const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false, onCloseFullscreen, fullscreenMode, onOpenFullscreen, hideCategories = false }) => {
     const [expandedRecipe, setExpandedRecipe] = useState(false); // State for the entire recipe
     const [expandedIngredients, setExpandedIngredients] = useState(true); // State for ingredients section
     const [expandedInstructions, setExpandedInstructions] = useState(true); // State for instructions section
@@ -273,7 +273,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
 
     return (
         <Card sx={{ 
-            marginBottom: isFullscreen ? "0" : "10px",
+            marginBottom: isFullscreen ? "0" : "6px",
             backgroundColor: isFullscreen ? "background.default" : "background.paper",
             height: isFullscreen ? "100%" : "auto", // fills the fixed overlay; avoids the iOS 100vh bug
             borderRadius: isFullscreen ? 0 : "12px",
@@ -366,17 +366,17 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
             ) : (
                 <CardActionArea
                     onClick={handleToggleRecipe}
-                    sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, py: 1.5 }}
+                    sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, py: 1 }}
                 >
                     <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography sx={{ fontSize: fontSize * 1.15 + "px", fontWeight: 500, lineHeight: 1.35 }}>
                             {title}
                         </Typography>
-                        {categories.length > 0 && (
+                        {!hideCategories && categories.length > 0 && (
                             <Typography
                                 variant="body2"
                                 noWrap
-                                sx={{ color: "text.secondary", mt: 0.25 }}
+                                sx={{ color: "text.secondary", fontSize: "0.82rem" }}
                             >
                                 {categories.join(" · ")}
                             </Typography>

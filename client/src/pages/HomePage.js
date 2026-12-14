@@ -233,7 +233,8 @@ const HomePage = () => {
     useBackClose(Boolean(fullscreenRecipe), handleCloseFullscreen);
     useBackClose(dialogOpen, () => setDialogOpen(false));
 
-    const renderCard = (recipe) => (
+    // In the by-category view the group heading already names the category, so rows skip it
+    const renderCard = (recipe, hideCategories = false) => (
         <RecipeCard
             key={recipe.id}
             recipeDoc={recipe}
@@ -244,6 +245,7 @@ const HomePage = () => {
             onCloseFullscreen={handleCloseFullscreen}
             fullscreenMode={fullscreenMode}
             onOpenFullscreen={handleOpenFullscreen}
+            hideCategories={hideCategories}
         />
     );
 
@@ -442,19 +444,19 @@ const HomePage = () => {
             {hasRecipes && filteredRecipes.length > 0 && (
                 <Box>
                     {sortType === "alphabet"
-                        ? sortedRecipes.map(renderCard)
+                        ? sortedRecipes.map((r) => renderCard(r))
                         : categories.map((cat) => {
                               const catRecipes = sortedRecipes.filter((r) => (r.recipe.categories || []).includes(cat));
                               if (catRecipes.length === 0) return null;
                               return (
-                                  <Box key={cat} sx={{ mt: 2 }}>
+                                  <Box key={cat} sx={{ mt: 1.5 }}>
                                       <Typography
                                           variant="subtitle1"
-                                          sx={{ fontWeight: "bold", color: "text.secondary", mb: 1, px: 0.5 }}
+                                          sx={{ fontWeight: "bold", color: "text.secondary", mb: 0.5, px: 0.5 }}
                                       >
                                           {cat}
                                       </Typography>
-                                      {catRecipes.map(renderCard)}
+                                      {catRecipes.map((r) => renderCard(r, true))}
                                   </Box>
                               );
                           })}
