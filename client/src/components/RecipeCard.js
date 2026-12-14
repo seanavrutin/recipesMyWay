@@ -277,7 +277,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
             backgroundColor: isFullscreen ? "background.default" : "background.paper",
             height: isFullscreen ? "100%" : "auto", // fills the fixed overlay; avoids the iOS 100vh bug
             borderRadius: isFullscreen ? 0 : "12px",
-            boxShadow: isFullscreen ? "none" : "0 1px 2px rgba(43, 36, 32, 0.06), 0 2px 8px rgba(43, 36, 32, 0.04)",
+            boxShadow: isFullscreen ? "none" : "0 1px 2px rgba(26, 39, 51, 0.06), 0 2px 8px rgba(26, 39, 51, 0.04)",
             maxWidth: isFullscreen ? "none" : undefined, // Full width for fullscreen
             margin: isFullscreen ? "0" : undefined,
             overflow: "hidden", // No scrolling on card itself; clips the tap ripple
