@@ -79,20 +79,26 @@ const FilterBar = ({ categories, selectedCategories, onCategoryChange }) => {
             </Box>
 
             {hidden.length > 0 && (
-                <Box sx={{ display: "flex", justifyContent: "center", mt: 0.5, mb: -0.5 }}>
-                    <Button
-                        size="small"
-                        onClick={() => setExpanded((e) => !e)}
-                        aria-expanded={expanded}
-                        aria-controls="category-filter"
-                        endIcon={expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-                        sx={{ color: !expanded && hiddenSelected ? "primary.main" : "text.secondary", px: 1.5 }}
-                    >
-                        {expanded
-                            ? "פחות קטגוריות"
-                            : `עוד ${hidden.length} קטגוריות${hiddenSelected ? ` (${hiddenSelected} נבחרו)` : ""}`}
-                    </Button>
-                </Box>
+                // Full-width row so it's easy to hit anywhere, not just on the text
+                <Button
+                    fullWidth
+                    onClick={() => setExpanded((e) => !e)}
+                    aria-expanded={expanded}
+                    aria-controls="category-filter"
+                    endIcon={expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                    sx={{
+                        mt: 1,
+                        minHeight: 40,
+                        borderRadius: "10px",
+                        bgcolor: "background.subtle",
+                        color: !expanded && hiddenSelected ? "primary.main" : "text.secondary",
+                        "@media (hover: hover)": { "&:hover": { bgcolor: "primary.tonal" } },
+                    }}
+                >
+                    {expanded
+                        ? "פחות קטגוריות"
+                        : `עוד ${hidden.length} קטגוריות${hiddenSelected ? ` (${hiddenSelected} נבחרו)` : ""}`}
+                </Button>
             )}
         </Box>
     );
