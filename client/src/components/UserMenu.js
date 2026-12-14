@@ -23,8 +23,10 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
 import CancelIcon from "@mui/icons-material/Cancel";
 import CloseIcon from "@mui/icons-material/Close";
+import BlockIcon from "@mui/icons-material/Block";
 import { useFontSize } from "../context/FontSizeContext";
 import { userAPI, familyAPI } from "../services/api";
+import useBackClose from "../hooks/useBackClose";
 
 
 const UserMenu = ({ user,setUser, fullscreenMode, setFullscreenMode }) => {
@@ -52,10 +54,16 @@ const UserMenu = ({ user,setUser, fullscreenMode, setFullscreenMode }) => {
 
     const handleFamilyModalClose = () => setFamilyModalOpen(false);
 
-    const getStatusIcon = (status) => {
-        if (status === "true") return <CheckCircleIcon sx={{ color: "green", fontSize: "1rem", ml: 1 }} />;
-        if (status === "pending") return <HourglassEmptyIcon sx={{ color: "orange", fontSize: "1rem", ml: 1 }} />;
-        return <CancelIcon sx={{ color: "red", fontSize: "1rem", ml: 1 }} />;
+    useBackClose(Boolean(menuAnchor), handleMenuClose);
+    useBackClose(familyModalOpen, handleFamilyModalClose);
+
+    // Status of the member's approval to see their recipes. Rendered as a coloured
+    // status icon; the Chip's own colour would otherwise grey it out so that a
+    // "rejected" icon looked like a second delete button.
+    const getStatus = (status) => {
+        if (status === "true") return { icon: <CheckCircleIcon />, color: "success.main", title: "מאושר" };
+        if (status === "pending") return { icon: <HourglassEmptyIcon />, color: "warning.main", title: "ממתין לאישור" };
+        return { icon: <BlockIcon />, color: "error.main", title: "לא אושר" };
     };
 
     const handleRemoveFamilyMember = async (email) => {
@@ -267,16 +275,20 @@ const UserMenu = ({ user,setUser, fullscreenMode, setFullscreenMode }) => {
                 </DialogTitle>
                 <DialogContent>
                 <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mb: 2 }}>
-                    {user?.familyMembers?.map((member) => (
-                        <Chip
-                            key={member.memberName}
-                            label={member.memberName}
-                            onDelete={() => handleRemoveFamilyMember(member.memberName)}
-                            deleteIcon={<CloseIcon sx={{ fontSize: "1rem" }} />}
-                            icon={getStatusIcon(member.allowedToSeeTheirRecipes)}
-                            sx={{ direction: "ltr" }}
-                        />
-                    ))}
+                    {user?.familyMembers?.map((member) => {
+                        const status = getStatus(member.allowedToSeeTheirRecipes);
+                        return (
+                            <Chip
+                                key={member.memberName}
+                                label={member.memberName}
+                                title={status.title}
+                                onDelete={() => handleRemoveFamilyMember(member.memberName)}
+                                deleteIcon={<CloseIcon aria-label="הסר" />}
+                                icon={status.icon}
+                                sx={{ direction: "ltr", "& .MuiChip-icon": { color: status.color, fontSize: "1.1rem" } }}
+                            />
+                        );
+                    })}
                 </Box>
                 <TextField
                     fullWidth

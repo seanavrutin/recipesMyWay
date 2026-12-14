@@ -1,74 +1,53 @@
-import React, { useState } from "react";
-import { Box, Button, Collapse, IconButton } from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import React from "react";
+import { Box, Chip } from "@mui/material";
 
+// One horizontally scrolling row of category chips.
+// No category selected means "all".
 const FilterBar = ({ categories, selectedCategories, onCategoryChange }) => {
-    const [expanded, setExpanded] = useState(false); // State to toggle expanded view
-
-    const toggleExpanded = () => {
-        setExpanded(!expanded);
+    const toggle = (category) => {
+        onCategoryChange(
+            selectedCategories.includes(category)
+                ? selectedCategories.filter((c) => c !== category)
+                : [...selectedCategories, category]
+        );
     };
 
-    const handleCategoryClick = (category) => {
-        if (category === "הכל") {
-            // Select all categories if none or not all are selected, otherwise deselect all
-            onCategoryChange(
-                selectedCategories.length === categories.length ? [] : [...categories]
-            );
-        } else {
-            // Toggle individual category
-            const newSelectedCategories = selectedCategories.includes(category)
-                ? selectedCategories.filter((c) => c !== category) // Deselect category
-                : [...selectedCategories, category]; // Select category
-            onCategoryChange(newSelectedCategories);
-        }
-    };
+    const chipSx = { flexShrink: 0, fontSize: "0.9rem", height: 34, borderRadius: "17px" };
 
     return (
-        <Box sx={{ marginBottom: "16px", textAlign: "right"}}>
-            {/* Buttons Row */}
-            <Collapse in={expanded} timeout="auto" collapsedSize="45px">
-                <Box
-                    sx={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: "8px",
-                        overflow: "hidden"
-                    }}
-                >
-                    {/* Reverse Order for "הכל" */}
-                    {[{ label: "הכל", key: "הכל" }, ...categories.map((cat) => ({ label: cat, key: cat }))]
-                        
-                        .map(({ label, key }) => (
-                            <Button
-                                key={key}
-                                variant={
-                                    (key === "הכל" && selectedCategories.length === categories.length) ||
-                                    selectedCategories.includes(key)
-                                        ? "contained"
-                                        : "outlined"
-                                }
-                                onClick={() => handleCategoryClick(key)}
-                                sx={{
-                                    fontSize: "14px",
-                                    padding: "4px 8px",
-                                    minWidth: "80px",
-                                    direction: "rtl",
-                                }}
-                            >
-                                {label}
-                            </Button>
-                        ))}
-                </Box>
-            </Collapse>
-
-            {/* Expand/Collapse Arrow */}
-            <Box sx={{ textAlign: "center", marginTop: "8px" }}>
-                <IconButton onClick={toggleExpanded}>
-                    {expanded ? <ExpandLessIcon fontSize="small" /> : <ExpandMoreIcon fontSize="small" />}
-                </IconButton>
-            </Box>
+        <Box
+            sx={{
+                display: "flex",
+                gap: 1,
+                overflowX: "auto",
+                py: 1,
+                mx: -1,
+                px: 1,
+                scrollbarWidth: "none",
+                "&::-webkit-scrollbar": { display: "none" },
+                WebkitOverflowScrolling: "touch",
+            }}
+        >
+            <Chip
+                label="הכל"
+                color="primary"
+                variant={selectedCategories.length === 0 ? "filled" : "outlined"}
+                onClick={() => onCategoryChange([])}
+                sx={chipSx}
+            />
+            {categories.map((category) => {
+                const selected = selectedCategories.includes(category);
+                return (
+                    <Chip
+                        key={category}
+                        label={category}
+                        color="primary"
+                        variant={selected ? "filled" : "outlined"}
+                        onClick={() => toggle(category)}
+                        sx={{ ...chipSx, bgcolor: selected ? undefined : "#fff" }}
+                    />
+                );
+            })}
         </Box>
     );
 };

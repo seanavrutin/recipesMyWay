@@ -1,16 +1,21 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardHeader, CardContent, Collapse, Typography, IconButton,TextField,Button, Box } from "@mui/material";
+import { Card, CardActionArea, CardContent, Collapse, Typography, IconButton, TextField, Button, Box } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useFontSize } from "../context/FontSizeContext";
 import { recipeAPI } from "../services/api";
-import { Snackbar, Alert } from "@mui/material";
+import { Snackbar } from "@mui/material";
 import MuiAlert from "@mui/material/Alert";
 import ShareIcon from '@mui/icons-material/Share';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import { Dialog, DialogTitle, DialogContent, Tooltip } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent } from '@mui/material';
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import useBackClose from "../hooks/useBackClose";
 
 const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false, onCloseFullscreen, fullscreenMode, onOpenFullscreen }) => {
     const [expandedRecipe, setExpandedRecipe] = useState(false); // State for the entire recipe
@@ -191,6 +196,73 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
     const url = (recipeDoc.recipe.url && recipeDoc.recipe.url.length) > 0 ? recipeDoc.recipe.url : undefined;
     const notes = (recipeDoc.recipe.notes && recipeDoc.recipe.notes.length) > 0 ? recipeDoc.recipe.notes : undefined;
 
+    const categories = Array.isArray(recipeDoc.recipe.categories) ? recipeDoc.recipe.categories : [];
+    const sourceLabel = url
+        ? url.includes("instagram") ? "אינסטגרם" : /facebook\.com|fb\.com|fb\.watch/.test(url) ? "פייסבוק" : "קישור למקור"
+        : null;
+
+    useBackClose(shareOpen, () => setShareOpen(false));
+
+    const actionButtonSx = { flexDirection: "column", gap: 0.25, minWidth: 72, color: "text.secondary", fontSize: "0.8rem" };
+    const actionRow = (
+        <Box
+            sx={{
+                display: "flex",
+                justifyContent: "space-around",
+                py: 0.5,
+                animation: isFullscreen ? "buttonsSlide 0.5s ease-out 0.1s both" : undefined,
+                "@keyframes buttonsSlide": {
+                    "0%": { transform: "translateY(10px)", opacity: 0 },
+                    "100%": { transform: "translateY(0)", opacity: 1 },
+                },
+            }}
+        >
+            <Button onClick={handleShare} sx={actionButtonSx}>
+                <ShareIcon />
+                שתף
+            </Button>
+            <Button onClick={handleEditClick} sx={actionButtonSx}>
+                <EditIcon />
+                ערוך
+            </Button>
+            <Button onClick={() => onDelete(recipeDoc.id)} sx={{ ...actionButtonSx, color: "error.main" }}>
+                <DeleteIcon />
+                מחק
+            </Button>
+        </Box>
+    );
+
+    // The list row already shows the categories, so inline mode shows only the source link
+    const showMetaCategories = isFullscreen && categories.length > 0;
+    const recipeMeta = (showMetaCategories || url) && (
+        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, mt: 0.5 }}>
+            {showMetaCategories && (
+                <Typography variant="body2" sx={{ color: "text.secondary" }}>
+                    {categories.join(" · ")}
+                </Typography>
+            )}
+            {url && (
+                <Box
+                    component="a"
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    sx={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 0.5,
+                        fontSize: "0.85rem",
+                        color: "primary.main",
+                        textDecoration: "none",
+                    }}
+                >
+                    <OpenInNewIcon sx={{ fontSize: "1rem" }} />
+                    {sourceLabel}
+                </Box>
+            )}
+        </Box>
+    );
+
     // Set expanded state to true for fullscreen mode
     useEffect(() => {
         if (isFullscreen) {
@@ -200,14 +272,14 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
 
     return (
         <Card sx={{ 
-            marginBottom: isFullscreen ? "0" : "16px", 
-            backgroundColor: isFullscreen ? "#f0f8ff" : "#ffffff78", // Full opacity for fullscreen
-            height: isFullscreen ? "100vh" : "auto", // Complete full screen height
-            borderRadius: isFullscreen ? 0 : undefined,
-            boxShadow: isFullscreen ? "none" : undefined,
+            marginBottom: isFullscreen ? "0" : "10px",
+            backgroundColor: isFullscreen ? "#f0f8ff" : "#ffffffb3",
+            height: isFullscreen ? "100%" : "auto", // fills the fixed overlay; avoids the iOS 100vh bug
+            borderRadius: isFullscreen ? 0 : "12px",
+            boxShadow: isFullscreen ? "none" : "0 1px 3px rgba(0,0,0,0.08)",
             maxWidth: isFullscreen ? "none" : undefined, // Full width for fullscreen
             margin: isFullscreen ? "0" : undefined,
-            overflow: isFullscreen ? "hidden" : "visible", // No scrolling on card itself
+            overflow: "hidden", // No scrolling on card itself; clips the tap ripple
             display: isFullscreen ? "flex" : "block",
             flexDirection: isFullscreen ? "column" : undefined
         }}>
@@ -254,137 +326,68 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
             </Snackbar>
             {/* Recipe Header */}
             {isFullscreen ? (
-                <Box 
-                    sx={{ 
-                        p: 2,
-                        flexShrink: 0, // Prevent header from shrinking
-                        position: "sticky",
-                        top: 0,
+                <Box
+                    sx={{
+                        flexShrink: 0,
                         backgroundColor: "#f0f8ff",
-                        zIndex: 10
+                        pt: "env(safe-area-inset-top)",
+                        borderBottom: "1px solid rgba(0,0,0,0.08)",
+                        zIndex: 10,
                     }}
                 >
-                    {/* Fullscreen Header */}
-                    <Box sx={{ 
-                        display: "flex", 
-                        alignItems: "center", 
-                        justifyContent: "center", 
-                        position: "relative",
-                        mb: 2
-                    }}>
-                        {/* Back Arrow */}
-                        <IconButton 
-                            onClick={onCloseFullscreen}
-                            sx={{ 
-                                position: "absolute", 
-                                right: 0,
-                                transition: "transform 0.2s ease",
-                                "&:hover": { transform: "scale(1.1)" }
-                            }}
-                        >
-                            <ArrowBackIcon />
+                    <Box sx={{ display: "flex", alignItems: "flex-start", gap: 0.5, px: 1, pt: 1 }}>
+                        {/* Back: first child sits on the right in RTL, arrow points right */}
+                        <IconButton onClick={onCloseFullscreen} aria-label="חזרה" sx={{ mt: 0.25 }}>
+                            <ArrowForwardIcon />
                         </IconButton>
-                        
-                        {/* Centered Title */}
-                        <Typography
-                            sx={{
-                                fontSize: fontSize * 1.4 + "px",
-                                fontWeight: "bold",
-                                textAlign: "center",
-                                animation: "titleSlide 0.5s ease-out",
-                                "@keyframes titleSlide": {
-                                    "0%": { transform: "translateX(-50px)", opacity: 0 },
-                                    "100%": { transform: "translateX(0)", opacity: 1 }
-                                }
-                            }}
-                        >
-                            {title}
-                            {url && (
-                                <>
-                                    {" ("}
-                                    <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: "#1976d2", textDecoration: "underline" }}>
-                                        {url.includes("instagram") ? "אינסטגרם" : "קישור"}
-                                    </a>
-                                    {")"}
-                                </>
-                            )}
-                        </Typography>
+                        <Box sx={{ flex: 1, minWidth: 0, pt: 1, pb: 0.5 }}>
+                            <Typography
+                                component="h2"
+                                sx={{
+                                    fontSize: fontSize * 1.4 + "px",
+                                    fontWeight: "bold",
+                                    lineHeight: 1.3,
+                                    animation: "titleSlide 0.4s ease-out",
+                                    "@keyframes titleSlide": {
+                                        "0%": { transform: "translateY(8px)", opacity: 0 },
+                                        "100%": { transform: "translateY(0)", opacity: 1 },
+                                    },
+                                }}
+                            >
+                                {title}
+                            </Typography>
+                            {recipeMeta}
+                        </Box>
                     </Box>
-                    
-                    {/* Action Buttons Row */}
-                    <Box sx={{ 
-                        display: "flex", 
-                        justifyContent: "space-around", 
-                        alignItems: "center",
-                        py: 2,
-                        borderBottom: "1px solid #eee",
-                        animation: "buttonsSlide 0.6s ease-out 0.2s both",
-                        "@keyframes buttonsSlide": {
-                            "0%": { transform: "translateY(20px)", opacity: 0 },
-                            "100%": { transform: "translateY(0)", opacity: 1 }
-                        }
-                    }}>
-                        <Tooltip title="שתף">
-                            <IconButton onClick={() => handleShare()} size="large">
-                                <ShareIcon />
-                            </IconButton>
-                        </Tooltip>
-                        <Tooltip title="ערוך">
-                            <IconButton onClick={() => handleEditClick()} size="large">
-                                <EditIcon />
-                            </IconButton>
-                        </Tooltip>
-                        <Tooltip title="מחק">
-                            <IconButton onClick={() => onDelete(recipeDoc.id)} size="large">
-                                <DeleteIcon />
-                            </IconButton>
-                        </Tooltip>
-                    </Box>
+                    {actionRow}
                 </Box>
             ) : (
-                <CardHeader
-                    title={
-                        <Typography
-                            sx={{
-                                fontSize: fontSize * 1.2 + "px",
-                                userSelect: "none", // Disable text selection
-                                cursor: "pointer", // Indicate clickability
-                            }}
-                            align="right"
-                            onClick={handleToggleRecipe} // Expand/collapse recipe
-                        >
+                <CardActionArea
+                    onClick={handleToggleRecipe}
+                    sx={{ display: "flex", alignItems: "center", gap: 1, px: 2, py: 1.5 }}
+                >
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography sx={{ fontSize: fontSize * 1.15 + "px", fontWeight: 500, lineHeight: 1.35 }}>
                             {title}
-                            {url && (
-                                <>
-                                    {" ("}
-                                    <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: "#1976d2", textDecoration: "underline" }}>
-                                        {url.includes("instagram") ? "אינסטגרם" : "קישור"}
-                                    </a>
-                                    {")"}
-                                </>
-                            )}
                         </Typography>
-                    }
-                    action={
-                        <>
-                            <Tooltip title="שתף">
-                                <IconButton onClick={() => handleShare()}>
-                                    <ShareIcon />
-                                </IconButton>
-                            </Tooltip>
-                            <Tooltip title="ערוך">
-                                <IconButton onClick={() => handleEditClick()}>
-                                    <EditIcon />
-                                </IconButton>
-                            </Tooltip>
-                            <Tooltip title="מחק">
-                                <IconButton onClick={() => onDelete(recipeDoc.id)}>
-                                    <DeleteIcon />
-                                </IconButton>
-                            </Tooltip>
-                        </>
-                    }
-                />
+                        {categories.length > 0 && (
+                            <Typography
+                                variant="body2"
+                                noWrap
+                                sx={{ color: "text.secondary", mt: 0.25 }}
+                            >
+                                {categories.join(" · ")}
+                            </Typography>
+                        )}
+                    </Box>
+                    {fullscreenMode ? (
+                        <ChevronLeftIcon sx={{ color: "text.disabled" }} />
+                    ) : expandedRecipe ? (
+                        <ExpandLessIcon sx={{ color: "text.disabled" }} />
+                    ) : (
+                        <ExpandMoreIcon sx={{ color: "text.disabled" }} />
+                    )}
+                </CardActionArea>
             )}
 
             {/* Collapsible Recipe Content */}
@@ -443,6 +446,12 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                     py: 1,
                     pb: 2
                 }}>
+                    {!isFullscreen && (
+                        <Box sx={{ mb: 1 }}>
+                            {recipeMeta}
+                            {actionRow}
+                        </Box>
+                    )}
                     {/* Ingredients Section */}
                     <Box
                         sx={{

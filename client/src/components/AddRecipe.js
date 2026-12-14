@@ -1,332 +1,332 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import {
     Box,
     IconButton,
     TextField,
     Button,
     Typography,
-    Slide,
-    CircularProgress,
-    Backdrop,
-    Grid,ButtonBase
+    Drawer,
+    Fab,
+    LinearProgress,
+    ButtonBase,
+    Snackbar,
 } from "@mui/material";
+import MuiAlert from "@mui/material/Alert";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
-import SendIcon from "@mui/icons-material/Send";
-import { Snackbar } from "@mui/material";
+import TextFieldsIcon from "@mui/icons-material/TextFields";
+import LinkIcon from "@mui/icons-material/Link";
+import ImageIcon from "@mui/icons-material/Image";
+import InstagramIcon from "@mui/icons-material/Instagram";
 import { recipeAPI } from "../services/api";
-import MuiAlert from "@mui/material/Alert";
+import useBackClose from "../hooks/useBackClose";
 
-import TextFieldsIcon from '@mui/icons-material/TextFields';
-import LinkIcon from '@mui/icons-material/Link';
-import ImageIcon from '@mui/icons-material/Image';
-import InstagramIcon from '@mui/icons-material/Instagram';
-import {
-  List,
-  ListItem,
-  ListItemIcon,
-  ListItemText
-} from '@mui/material';
+const INPUT_METHODS = [
+    { label: "טקסט", type: "text", icon: <TextFieldsIcon /> },
+    { label: "קישור", type: "link", icon: <LinkIcon /> },
+    { label: "תמונה", type: "image", icon: <ImageIcon /> },
+    { label: "אינסטגרם", type: "instagram", icon: <InstagramIcon /> },
+];
 
+const fieldSx = { backgroundColor: "#fff", borderRadius: "8px" };
 
-
-
-const AddRecipe = ({ user,onRecipeAdded }) => {
+const AddRecipe = ({ user, onRecipeAdded }) => {
     const [open, setOpen] = useState(false);
     const [recipeText, setRecipeText] = useState("");
     const [loading, setLoading] = useState(false);
-    const [success, setSuccess] = useState(false);
-    const [finishedLoading, setFinishedLoading] = useState(false);
     const [snackbarOpen, setSnackbarOpen] = useState(false);
-    const [errorMessage, setErrorMessage] = useState('');
-    const [errorId, setErrorId] = useState('');
-    const [savedRecipeName, setSavedRecipeName] = useState('');
+    const [errorMessage, setErrorMessage] = useState("");
+    const [errorId, setErrorId] = useState("");
+    const [failed, setFailed] = useState(false);
+    const [savedRecipeName, setSavedRecipeName] = useState("");
     const [imageFile, setImageFile] = useState(null);
     const [selectedInputMethod, setSelectedInputMethod] = useState("text");
-    const [linkUrl, setLinkUrl] = useState(null);
-    const [linkInstagram, setLinkInstagram] = useState(null);
-
-    const handleToggle = () => {
-        setOpen(!open);
-        resetState();
-    };
-
-    const handleClose = () => {
-        setOpen(false);
-        resetState();
-    };
+    const [linkUrl, setLinkUrl] = useState("");
+    const [linkInstagram, setLinkInstagram] = useState("");
+    const fileInputRef = useRef(null);
 
     const resetState = () => {
         setRecipeText("");
         setSelectedInputMethod("text");
-        setLinkUrl(null);
-        setLinkInstagram(null);
+        setLinkUrl("");
+        setLinkInstagram("");
         setImageFile(null);
         setLoading(false);
-        setSuccess(false);
-        setFinishedLoading(false);
-        setErrorMessage('');
-        setErrorId('');
+        setFailed(false);
+        setErrorMessage("");
+        setErrorId("");
     };
+
+    const handleOpen = () => {
+        resetState();
+        setOpen(true);
+    };
+
+    const handleClose = () => {
+        if (loading) return; // don't drop an in-flight request
+        setOpen(false);
+    };
+
+    useBackClose(open, handleClose);
+
+    const canSubmit =
+        !loading &&
+        ((selectedInputMethod === "text" && recipeText.trim()) ||
+            (selectedInputMethod === "link" && linkUrl.trim()) ||
+            (selectedInputMethod === "instagram" && linkInstagram.trim()) ||
+            (selectedInputMethod === "image" && imageFile));
 
     const handleCreate = async () => {
         setLoading(true);
-        setSuccess(false);
+        setFailed(false);
 
-        try{
+        try {
             const formData = new FormData();
             formData.append("userName", user.email);
-            if(recipeText){
+            if (recipeText) {
                 formData.append("text", recipeText);
             }
-            if(linkUrl && selectedInputMethod == "link"){
+            if (linkUrl && selectedInputMethod === "link") {
                 formData.append("url", linkUrl);
             }
-            if(linkInstagram && selectedInputMethod == "instagram"){
+            if (linkInstagram && selectedInputMethod === "instagram") {
                 formData.append("url", linkInstagram);
             }
-            if (imageFile && selectedInputMethod == "image") {
-              formData.append("image", imageFile);
+            if (imageFile && selectedInputMethod === "image") {
+                formData.append("image", imageFile);
             }
-            
-            let response = await recipeAPI.createRecipe(formData);
-            
+
+            const response = await recipeAPI.createRecipe(formData);
+
             onRecipeAdded(response);
-            setSavedRecipeName(response.recipe?.title || '');
+            setSavedRecipeName(response.recipe?.title || "");
             setLoading(false);
-            setSuccess(true);
             setSnackbarOpen(true);
-            handleClose();
-            
-            // Cache is automatically cleared in the API service
-        }
-        catch(error){
+            setOpen(false);
+        } catch (error) {
             const data = error?.response?.data;
-            if(data?.error){
-                setErrorMessage(data.error);
-            }
-            setErrorId(data?.errorId || error?.response?.headers?.['x-request-id'] || '');
-            console.error('Failed to create recipe', {
+            setErrorMessage(data?.error || "");
+            setErrorId(data?.errorId || error?.response?.headers?.["x-request-id"] || "");
+            console.error("Failed to create recipe", {
                 code: data?.code,
                 errorId: data?.errorId,
                 status: error?.response?.status,
-                message: data?.error || error?.message
+                message: data?.error || error?.message,
             });
             setLoading(false);
-            setSuccess(false);
-            setFinishedLoading(true);
+            setFailed(true);
         }
     };
 
+    const selectMethod = (type) => {
+        setSelectedInputMethod(type);
+        setFailed(false);
+        if (type === "image" && !imageFile) {
+            fileInputRef.current?.click();
+        }
+    };
+
+    const extraTextField = (
+        <TextField
+            fullWidth
+            multiline
+            minRows={2}
+            placeholder="טקסט נוסף (אופציונלי)"
+            value={recipeText}
+            onChange={(e) => setRecipeText(e.target.value)}
+            disabled={loading}
+            sx={fieldSx}
+        />
+    );
+
     return (
-        <Box>
+        <>
             <Snackbar open={snackbarOpen} autoHideDuration={3000} onClose={() => setSnackbarOpen(false)}>
-                <MuiAlert onClose={() => setSnackbarOpen(false)} severity="success" sx={{ width: '100%' }}>
-                    {savedRecipeName ? `המתכון "${savedRecipeName}" נשמר בהצלחה` : 'המתכון נשמר בהצלחה'}
+                <MuiAlert onClose={() => setSnackbarOpen(false)} severity="success" sx={{ width: "100%" }}>
+                    {savedRecipeName ? `המתכון "${savedRecipeName}" נשמר בהצלחה` : "המתכון נשמר בהצלחה"}
                 </MuiAlert>
             </Snackbar>
-            {/* "+" Button to open menu */}
-            <IconButton onClick={handleToggle}>
-                <AddIcon fontSize="large" />
-            </IconButton>
 
-            {/* Background Blur Effect */}
-            <Backdrop open={open} sx={{ zIndex: 1200, backdropFilter: "blur(4px)",backgroundColor: "rgba(0, 0, 0, 0.3)" }} onClick={handleClose} />
+            <Fab
+                color="primary"
+                aria-label="הוספת מתכון"
+                onClick={handleOpen}
+                sx={{
+                    position: "fixed",
+                    bottom: "calc(20px + env(safe-area-inset-bottom))",
+                    // logical property: bottom-left in RTL, untouched by the RTL stylis plugin
+                    insetInlineEnd: 20,
+                    zIndex: 1100,
+                }}
+            >
+                <AddIcon />
+            </Fab>
 
-            {/* Sliding Down Menu */}
-            <Slide direction="down" in={open} mountOnEnter unmountOnExit>
-                <Box
-                    sx={{
-                        position: "absolute",
-                        top: "60px",
-                        left: 0,
-                        right: 0,
+            <Drawer
+                anchor="bottom"
+                open={open}
+                onClose={handleClose}
+                PaperProps={{
+                    sx: {
+                        borderTopLeftRadius: 16,
+                        borderTopRightRadius: 16,
                         backgroundColor: "#f0f8ff",
-                        padding: "16px",
-                        boxShadow: 3,
-                        borderRadius: "8px",
-                        display: "flex",
-                        flexDirection: "column",
-                        alignItems: "center",
-                        gap: 2,
-                        zIndex: 1301,
-                    }}
-                    onClick={(e) => e.stopPropagation()} // Prevent clicking inside from closing the menu
-                >
-                    {/* Close "X" Button (Top Right) */}
-                    <IconButton
-                        onClick={handleClose}
-                        sx={{ position: "absolute", top: "0px", left: "0px", color: "#555" }}
-                    >
-                        <CloseIcon sx={{ fontSize: "1.2rem" }}/>
+                        maxHeight: "92dvh",
+                        px: 2,
+                        pt: 1,
+                        pb: "calc(16px + env(safe-area-inset-bottom))",
+                    },
+                }}
+            >
+                {/* Grab handle */}
+                <Box sx={{ width: 40, height: 4, borderRadius: 2, bgcolor: "rgba(0,0,0,0.2)", mx: "auto", mb: 1 }} />
+
+                <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
+                    <Typography variant="h6" sx={{ fontWeight: "bold" }}>
+                        מתכון חדש
+                    </Typography>
+                    <IconButton onClick={handleClose} aria-label="סגור" disabled={loading}>
+                        <CloseIcon />
                     </IconButton>
-                    <div></div>
+                </Box>
 
-                    <Grid container spacing={1} justifyContent="center" sx={{ width:"90%" }}> 
-                    {[
-                        { label: "טקסט חופשי", type: "text", icon: <TextFieldsIcon /> },
-                        { label: "קישור לאתר", type: "link", icon: <LinkIcon /> },
-                        { label: "תמונה של מתכון", type: "image", icon: <ImageIcon /> },
-                        { label: "קישור לריל באינסטגרם", type: "instagram", icon: <InstagramIcon /> },
-                    ].map((option, i) => (
-                        <Grid item xs={3} key={i}>
-                        <ButtonBase
-                            sx={{
-                                width: "100%",
-                                border: "1px solid #ccc",
-                                borderRadius: 2,
-                                padding: "8px 4px",
-                                flexDirection: "column",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                height: "70px",
-                                gap: "4px",
-                                backgroundColor: selectedInputMethod === option.type ? "#cde4ff" : "#fff",
-                                '&:hover': {
-                                    backgroundColor: selectedInputMethod === option.type ? "#bbd9ff" : "#e8e8e8"
-                                }
-                            }}
-                            variant={selectedInputMethod === option.type ? "contained" : "outlined"}
-                            onClick={() => {
-                                setSelectedInputMethod(option.type);
-                                if (option.type === "image") {
-                                    document.getElementById("imageUploadInput")?.click();
-                                }
-                            }}
-                        >
-                            {option.icon}
-                            <Typography variant="body2" sx={{ fontSize: "0.75rem" }}>
+                <Box sx={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 1, mb: 2 }}>
+                    {INPUT_METHODS.map((option) => {
+                        const selected = selectedInputMethod === option.type;
+                        return (
+                            <ButtonBase
+                                key={option.type}
+                                disabled={loading}
+                                onClick={() => selectMethod(option.type)}
+                                aria-pressed={selected}
+                                sx={{
+                                    flexDirection: "column",
+                                    gap: 0.5,
+                                    py: 1.25,
+                                    borderRadius: 2,
+                                    border: "1px solid",
+                                    borderColor: selected ? "primary.main" : "rgba(0,0,0,0.12)",
+                                    backgroundColor: selected ? "#e3efff" : "#fff",
+                                    color: selected ? "primary.main" : "text.primary",
+                                    fontSize: "0.8rem",
+                                    transition: "background-color 0.15s, border-color 0.15s",
+                                }}
+                            >
+                                {option.icon}
                                 {option.label}
-                            </Typography>
-                        </ButtonBase>
-                        </Grid>
-                    ))}
-                    </Grid>
-                    <input
-                        type="file"
-                        accept="image/*"
-                        id="imageUploadInput"
-                        style={{ display: "none" }}
-                        onChange={(e) => setImageFile(e.target.files?.[0])}
-                    />
+                            </ButtonBase>
+                        );
+                    })}
+                </Box>
 
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    style={{ display: "none" }}
+                    onChange={(e) => setImageFile(e.target.files?.[0] || null)}
+                />
+
+                <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
                     {selectedInputMethod === "text" && (
                         <TextField
                             fullWidth
                             multiline
-                            minRows={4}
-                            placeholder="הקלד כאן את המתכון..."
+                            minRows={5}
+                            placeholder="הדביקו או הקלידו כאן את המתכון..."
                             value={recipeText}
                             onChange={(e) => setRecipeText(e.target.value)}
-                            sx={{ backgroundColor: "white", borderRadius: "4px", width: "90%" }}
+                            disabled={loading}
+                            sx={fieldSx}
                         />
                     )}
+
                     {selectedInputMethod === "link" && (
-                        <Box sx={{ width: "90%", display: "flex", flexDirection: "column", gap: 1 }}>
-                        <TextField
-                            sx={{ backgroundColor: "white", borderRadius: "4px", width: "90%" }}
-                            fullWidth
-                            multiline
-                            minRows={2}
-                            placeholder="הדבק את הקישור כאן"
-                            value={linkUrl}
-                            onChange={(e) => setLinkUrl(e.target.value)}
-                        />
-                        <TextField
-                            sx={{ backgroundColor: "white", borderRadius: "4px", width: "90%" }}
-                            fullWidth
-                            multiline
-                            minRows={2}
-                            placeholder="טקסט נוסף (אופציונלי)"
-                            value={recipeText}
-                            onChange={(e) => setRecipeText(e.target.value)}
-                        />
-                    </Box>
+                        <>
+                            <TextField
+                                fullWidth
+                                placeholder="https://..."
+                                type="url"
+                                inputProps={{ dir: "ltr", inputMode: "url" }}
+                                value={linkUrl}
+                                onChange={(e) => setLinkUrl(e.target.value)}
+                                disabled={loading}
+                                sx={fieldSx}
+                            />
+                            {extraTextField}
+                        </>
                     )}
 
                     {selectedInputMethod === "instagram" && (
-                        <Box sx={{ width: "90%", display: "flex", flexDirection: "column", gap: 1 }}>
+                        <>
                             <TextField
-                                sx={{ backgroundColor: "white", borderRadius: "4px", width: "90%" }}
                                 fullWidth
-                                multiline
-                                minRows={2}
-                                placeholder="הדבק את הקישור כאן"
+                                placeholder="https://www.instagram.com/reel/..."
+                                type="url"
+                                inputProps={{ dir: "ltr", inputMode: "url" }}
                                 value={linkInstagram}
                                 onChange={(e) => setLinkInstagram(e.target.value)}
+                                disabled={loading}
+                                sx={fieldSx}
                             />
-                            <TextField
-                                sx={{ backgroundColor: "white", borderRadius: "4px", width: "90%" }}
-                                fullWidth
-                                multiline
-                                minRows={2}
-                                placeholder="טקסט נוסף (אופציונלי)"
-                                value={recipeText}
-                                onChange={(e) => setRecipeText(e.target.value)}
-                            />
-                        </Box>
+                            {extraTextField}
+                        </>
                     )}
 
-                    {selectedInputMethod === "image" && imageFile && (
-                        <Box sx={{ width: "90%", display: "flex", flexDirection: "column", gap: 1 }}>
-                            <Typography variant="caption">✔ תמונה עלתה בהצלחה: {imageFile.name}</Typography>
-                            <TextField
-                                sx={{ backgroundColor: "white", borderRadius: "4px", width: "90%" }}
-                                fullWidth
-                                multiline
-                                minRows={2}
-                                placeholder="טקסט נוסף (אופציונלי)"
-                                value={recipeText}
-                                onChange={(e) => setRecipeText(e.target.value)}
-                            />
-                        </Box>
-                    )}
-                    <Box sx={{ width: "80%", display: "flex", justifyContent: "space-between" }}>
-                        <Button
-                            variant="outlined"
-                            color="error"
-                            onClick={handleClose}
-                            startIcon={<CloseIcon />}
-                            sx={{ borderColor: "#ccc", color: "#666" }}
-                        >
-                            ביטול
-                        </Button>
-                        <Button
-                            variant="outlined"
-                            color="primary"
-                            onClick={handleCreate}
-                            startIcon={<SendIcon />}
-                            disabled={loading}
-                            sx={{ borderColor: "#aaa", color: "#333" }}
-                        >
-                            יצירה
-                        </Button>
-                    </Box>
-
-                    {/* Loading Animation */}
-                    {loading && (
-                        <Box sx={{ marginTop: 2 }}>
-                            <CircularProgress size={24} />
-                            {/* <Typography variant="body2" sx={{ marginTop: 1 }}>יוצר מתכון...</Typography> */}
-                        </Box>
-                    )}
-
-                    {!success && finishedLoading && (
-                        <Box sx={{ marginTop: 2, display: "flex", flexDirection: "column", alignItems: "center" }}>
-                            <Typography variant="body2" sx={{ fontWeight: "bold", marginTop: 1, color: "red" }}>
-                            {errorMessage !== '' ? errorMessage : 'תקלה בשמירת המתכון, נסה שוב'}
-                            </Typography>
-                            {errorId !== '' && (
-                                <Typography variant="caption" sx={{ marginTop: 0.5, color: "#999" }}>
-                                    {`קוד תקלה: ${errorId}`}
+                    {selectedInputMethod === "image" && (
+                        <>
+                            <Button
+                                variant="outlined"
+                                startIcon={<ImageIcon />}
+                                onClick={() => fileInputRef.current?.click()}
+                                disabled={loading}
+                                sx={{ justifyContent: "flex-start", bgcolor: "#fff", py: 1.25, gap: 1 }}
+                            >
+                                <Typography noWrap sx={{ fontSize: "0.9rem" }}>
+                                    {imageFile ? imageFile.name : "בחירת תמונה"}
                                 </Typography>
-                            )}
-                        </Box>
+                            </Button>
+                            {imageFile && extraTextField}
+                        </>
                     )}
                 </Box>
-            </Slide>
-        </Box>
+
+                {loading && (
+                    <Box sx={{ mt: 2 }}>
+                        <LinearProgress sx={{ borderRadius: 2 }} />
+                        <Typography variant="body2" sx={{ mt: 1, color: "text.secondary", textAlign: "center" }}>
+                            מעבד את המתכון… זה יכול לקחת עד דקה
+                        </Typography>
+                    </Box>
+                )}
+
+                {failed && (
+                    <MuiAlert severity="error" sx={{ mt: 2 }}>
+                        {errorMessage || "תקלה בשמירת המתכון, נסה שוב"}
+                        {errorId && (
+                            <Typography variant="caption" component="div" sx={{ mt: 0.5, opacity: 0.8 }}>
+                                {`קוד תקלה: ${errorId}`}
+                            </Typography>
+                        )}
+                    </MuiAlert>
+                )}
+
+                <Box sx={{ display: "flex", gap: 1, mt: 2 }}>
+                    <Button
+                        variant="contained"
+                        disableElevation
+                        onClick={handleCreate}
+                        disabled={!canSubmit}
+                        sx={{ flex: 1, py: 1.25, borderRadius: "10px", fontSize: "1rem" }}
+                    >
+                        {loading ? "יוצר…" : "יצירת מתכון"}
+                    </Button>
+                    <Button onClick={handleClose} disabled={loading} sx={{ px: 3, borderRadius: "10px" }}>
+                        ביטול
+                    </Button>
+                </Box>
+            </Drawer>
+        </>
     );
 };
 
