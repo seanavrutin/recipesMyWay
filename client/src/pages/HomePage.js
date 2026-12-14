@@ -26,10 +26,28 @@ const Wordmark = ({ size = "2.2rem" }) => (
 
 const categoriesOf = (recipeDocs) => [...new Set(recipeDocs.flatMap((item) => item.recipe.categories || []))];
 
+// Normalise text for search so that invisible and variant characters don't break matches:
+// - drops direction marks / zero-width characters (common in text pasted from the web or AI output)
+// - drops Hebrew vowel points (niqqud) and cantillation
+// - unifies apostrophes/geresh and quotes/gershayim (iOS "smart" punctuation included)
+// - folds final letters (ך ם ן ף ץ) so "עוף" also finds "עופות"
+const FINALS = { "ך": "כ", "ם": "מ", "ן": "נ", "ף": "פ", "ץ": "צ" };
+const normalizeForSearch = (text) =>
+    text
+        .normalize("NFC")
+        .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00AD]/g, "")
+        .replace(/[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g, "")
+        .replace(/[\u05F3\u2018\u2019\u201B\u0060\u00B4]/g, "'")
+        .replace(/[\u05F4\u201C\u201D\u201F]/g, '"')
+        .replace(/[ךםןףץ]/g, (c) => FINALS[c])
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+
 const matchesSearch = (recipe, query) => {
     if (!query) return true;
-    const q = query.toLowerCase();
-    const has = (text) => typeof text === "string" && text.toLowerCase().includes(q);
+    const q = normalizeForSearch(query).trim();
+    if (!q) return true;
+    const has = (text) => typeof text === "string" && normalizeForSearch(text).includes(q);
     return (
         has(recipe.title) ||
         (recipe.ingredients || []).some(has) ||
