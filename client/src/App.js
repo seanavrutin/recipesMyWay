@@ -6,6 +6,7 @@ import { FontSizeProvider } from "./context/FontSizeContext";
 import FontSizeController from "./components/FontSizeController";
 import { GoogleOAuthProvider } from "@react-oauth/google"; // Import Google OAuth Provider
 import "@fontsource-variable/rubik";
+import "@fontsource/rubik-vinyl"; // app title only
 import theme from "./theme";
 
 import { CacheProvider } from "@emotion/react";

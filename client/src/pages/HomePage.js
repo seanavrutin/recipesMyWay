@@ -8,21 +8,20 @@ import { Box, Typography, CircularProgress, Button, Snackbar, Dialog, DialogActi
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
-import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import MuiAlert from "@mui/material/Alert";
 import Login from "../components/Login";
 import UserMenu from "../components/UserMenu";
 import AddRecipe from "../components/AddRecipe";
 import useBackClose from "../hooks/useBackClose";
 
-// App wordmark: one font with the rest of the UI, set apart by weight and the accent colour
-const Wordmark = ({ size = "1.9rem" }) => (
-    <Box component="h1" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, m: 0, color: "primary.main" }}>
-        <RestaurantMenuIcon sx={{ fontSize: `calc(${size} * 0.8)` }} />
-        <Box component="span" sx={{ fontSize: size, fontWeight: 800, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
-            מתכונים
-        </Box>
-    </Box>
+// App title in its own display font (Rubik Vinyl); the rest of the UI uses Rubik
+const Wordmark = ({ size = "2.2rem" }) => (
+    <Typography
+        component="h1"
+        sx={{ fontFamily: "'Rubik Vinyl', cursive", fontSize: size, fontWeight: 400, lineHeight: 1.2, m: 0, color: "text.primary" }}
+    >
+        מתכונים
+    </Typography>
 );
 
 const categoriesOf = (recipeDocs) => [...new Set(recipeDocs.flatMap((item) => item.recipe.categories || []))];
@@ -260,7 +259,7 @@ const HomePage = () => {
         return (
             <Box sx={{ padding: "16px", textAlign: "center" }}>
                 <Box sx={{ mt: 4, mb: 2 }}>
-                    <Wordmark size="2.4rem" />
+                    <Wordmark size="2.5rem" />
                 </Box>
                 <Typography variant="h6" sx={{ marginBottom: "16px", fontWeight: 400 }}>
                     כדי לראות את המתכונים שלך תתחבר לחשבון:

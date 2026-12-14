@@ -4,9 +4,14 @@ import { createTheme } from "@mui/material";
 // ("primary.main", "background.default", "divider") rather than hex codes.
 // Every text colour here is at least WCAG AA (4.5:1) on the backgrounds it sits on.
 export const colors = {
-    primary: "#1C6DB0", // blue: buttons, selected chips, links, the wordmark
-    primaryDark: "#14558A",
-    primaryLight: "#6AA6DA",
+    primary: "#1565A8", // blue for text on light backgrounds: links, outlined chip text, text buttons
+    primaryDark: "#0E4A7A",
+    primaryLight: "#7FB8EA", // outlines: unselected chips, step-number circles
+    // Filled controls (contained buttons, selected chips, the + button) use a light fill with
+    // dark-blue text instead of white text on a dark blue.
+    tonal: "#CFE6FB",
+    tonalHover: "#BCDCF8",
+    onTonal: "#0E4A7A",
     secondary: "#0E7C86", // teal
     background: "#F2F8FD", // very light blue page
     paper: "#FFFFFF", // cards, sheets, menus, inputs
@@ -29,7 +34,15 @@ const FONT_FAMILY = [
 const theme = createTheme({
     direction: "rtl",
     palette: {
-        primary: { main: colors.primary, dark: colors.primaryDark, light: colors.primaryLight, contrastText: "#FFFFFF" },
+        primary: {
+            main: colors.primary,
+            dark: colors.primaryDark,
+            light: colors.primaryLight,
+            contrastText: "#FFFFFF",
+            tonal: colors.tonal,
+            tonalHover: colors.tonalHover,
+            onTonal: colors.onTonal,
+        },
         secondary: { main: colors.secondary, contrastText: "#FFFFFF" },
         error: { main: "#B3261E" },
         background: { default: colors.background, paper: colors.paper, subtle: colors.subtle },
@@ -47,13 +60,44 @@ const theme = createTheme({
     components: {
         MuiButton: {
             defaultProps: { disableElevation: true },
-            styleOverrides: { root: { borderRadius: 10 } },
+            styleOverrides: {
+                root: ({ ownerState }) => ({
+                    borderRadius: 10,
+                    ...(ownerState.variant === "contained" &&
+                        ownerState.color === "primary" && {
+                            backgroundColor: colors.tonal,
+                            color: colors.onTonal,
+                            "&:hover": { backgroundColor: colors.tonalHover },
+                        }),
+                }),
+            },
         },
         MuiFab: {
-            styleOverrides: { root: { boxShadow: "0 6px 16px rgba(28, 109, 176, 0.35)" } },
+            styleOverrides: {
+                root: ({ ownerState }) => ({
+                    boxShadow: "0 4px 12px rgba(21, 101, 168, 0.22)",
+                    ...(ownerState.color === "primary" && {
+                        backgroundColor: colors.tonal,
+                        color: colors.onTonal,
+                        "&:hover": { backgroundColor: colors.tonalHover },
+                    }),
+                }),
+            },
         },
         MuiChip: {
-            styleOverrides: { root: { fontWeight: 500 } },
+            styleOverrides: {
+                root: ({ ownerState }) => ({
+                    fontWeight: 500,
+                    // "&&" outranks MUI's own clickable/hover colour rules
+                    ...(ownerState.color === "primary" &&
+                        ownerState.variant === "filled" && {
+                            "&&": { backgroundColor: colors.tonal, color: colors.onTonal },
+                            "&&:hover": { backgroundColor: colors.tonalHover },
+                        }),
+                    ...(ownerState.color === "primary" &&
+                        ownerState.variant === "outlined" && { borderColor: colors.primaryLight }),
+                }),
+            },
         },
         MuiPaper: {
             styleOverrides: { rounded: { borderRadius: 14 } },

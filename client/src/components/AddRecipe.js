@@ -10,7 +10,6 @@ import {
     LinearProgress,
     ButtonBase,
     Snackbar,
-    alpha,
 } from "@mui/material";
 import MuiAlert from "@mui/material/Alert";
 import AddIcon from "@mui/icons-material/Add";
@@ -207,10 +206,9 @@ const AddRecipe = ({ user, onRecipeAdded }) => {
                                     py: 1.25,
                                     borderRadius: "12px",
                                     border: "1px solid",
-                                    borderColor: selected ? "primary.main" : "divider",
-                                    backgroundColor: (theme) =>
-                                        selected ? alpha(theme.palette.primary.main, 0.08) : theme.palette.background.paper,
-                                    color: selected ? "primary.main" : "text.primary",
+                                    borderColor: selected ? "primary.light" : "divider",
+                                    backgroundColor: selected ? "primary.tonal" : "background.paper",
+                                    color: selected ? "primary.onTonal" : "text.primary",
                                     fontSize: "0.8rem",
                                     transition: "background-color 0.15s, border-color 0.15s",
                                 }}
