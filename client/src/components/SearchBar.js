@@ -15,7 +15,7 @@ const SearchBar = ({ searchValue, onSearchChange }) => {
             sx={{
                 "& .MuiOutlinedInput-root": {
                     borderRadius: "24px",
-                    backgroundColor: "#fff",
+                    backgroundColor: "background.paper",
                     height: 44,
                 },
             }}

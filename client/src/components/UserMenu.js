@@ -16,7 +16,8 @@ import {
     Typography,
     Badge,
     CircularProgress,
-    Switch
+    Switch,
+    Divider
 } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
@@ -187,7 +188,7 @@ const UserMenu = ({ user,setUser, fullscreenMode, setFullscreenMode }) => {
                 onClose={handleMenuClose}
                 sx={{
                     "& .MuiPaper-root": {
-                        backgroundColor: "#f0f8ff", // Match AddRecipeMenu background
+                        backgroundColor: "background.paper",
                         minWidth: 150,
                         boxShadow: 3,
                         borderRadius: "8px",
@@ -200,13 +201,12 @@ const UserMenu = ({ user,setUser, fullscreenMode, setFullscreenMode }) => {
                 <MenuItem disabled sx={{ fontWeight: "bold", justifyContent: "left", minHeight: "5px" }}>
                     {user.hebName}
                 </MenuItem>
-                <hr sx={{ backgroundColor: "#ccc" }}></hr>
+                <Divider />
 
                 {/* My Family */}
                 <MenuItem onClick={handleFamilyModalOpen} sx={{ justifyContent: "left", minHeight: "5px"}}>
                     המשפחה שלי
                 </MenuItem>
-                {/* <hr sx={{ backgroundColor: "#ccc" }}></hr> */}
 
                 {/* Change Font Size */}
                 <MenuItem onClick={handleFontSizeToggle} sx={{ justifyContent: "left", minHeight: "5px"}}>
@@ -242,7 +242,7 @@ const UserMenu = ({ user,setUser, fullscreenMode, setFullscreenMode }) => {
                 </MenuItem>
                 {pendingRequests.length > 0 && (
                     <>
-                        <hr sx={{ backgroundColor: "#ccc" }} />
+                        <Divider />
                         <Typography variant="body2" sx={{ textAlign: "center", fontWeight: "bold", mt: 1 }}>
                             בקשות ממתינות
                         </Typography>
@@ -297,7 +297,7 @@ const UserMenu = ({ user,setUser, fullscreenMode, setFullscreenMode }) => {
                 {errorFamily && <Typography color="error" sx={{ direction: "ltr" }}>{errorFamily}</Typography>}
                 {loadingFamily && <CircularProgress size={24} sx={{ display: "block", margin: "auto", direction: "ltr" }} />}
 
-                <Typography variant="body2" sx={{ mt: 1, color: "#666", direction: "ltr" }}>
+                <Typography variant="body2" sx={{ mt: 1, color: "text.secondary", direction: "ltr" }}>
                     כאשר תוסיף בן משפחה, הוא יוכל לראות את המתכונים שלך. אך כדי לראות את המתכונים שלו, עליו לאשר אותך.
                 </Typography>
                 </DialogContent>

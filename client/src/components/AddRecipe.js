@@ -10,6 +10,7 @@ import {
     LinearProgress,
     ButtonBase,
     Snackbar,
+    alpha,
 } from "@mui/material";
 import MuiAlert from "@mui/material/Alert";
 import AddIcon from "@mui/icons-material/Add";
@@ -28,7 +29,8 @@ const INPUT_METHODS = [
     { label: "אינסטגרם", type: "instagram", icon: <InstagramIcon /> },
 ];
 
-const fieldSx = { backgroundColor: "#fff", borderRadius: "8px" };
+// Fill the input itself, not the outer FormControl, so the white matches the outline's rounded corners
+const fieldSx = { "& .MuiOutlinedInput-root": { backgroundColor: "background.paper" } };
 
 const AddRecipe = ({ user, onRecipeAdded }) => {
     const [open, setOpen] = useState(false);
@@ -170,7 +172,7 @@ const AddRecipe = ({ user, onRecipeAdded }) => {
                     sx: {
                         borderTopLeftRadius: 16,
                         borderTopRightRadius: 16,
-                        backgroundColor: "#f0f8ff",
+                        backgroundColor: "background.default",
                         maxHeight: "92dvh",
                         px: 2,
                         pt: 1,
@@ -179,7 +181,7 @@ const AddRecipe = ({ user, onRecipeAdded }) => {
                 }}
             >
                 {/* Grab handle */}
-                <Box sx={{ width: 40, height: 4, borderRadius: 2, bgcolor: "rgba(0,0,0,0.2)", mx: "auto", mb: 1 }} />
+                <Box sx={{ width: 40, height: 4, borderRadius: 2, bgcolor: "divider", mx: "auto", mb: 1 }} />
 
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
                     <Typography variant="h6" sx={{ fontWeight: "bold" }}>
@@ -203,10 +205,11 @@ const AddRecipe = ({ user, onRecipeAdded }) => {
                                     flexDirection: "column",
                                     gap: 0.5,
                                     py: 1.25,
-                                    borderRadius: 2,
+                                    borderRadius: "12px",
                                     border: "1px solid",
-                                    borderColor: selected ? "primary.main" : "rgba(0,0,0,0.12)",
-                                    backgroundColor: selected ? "#e3efff" : "#fff",
+                                    borderColor: selected ? "primary.main" : "divider",
+                                    backgroundColor: (theme) =>
+                                        selected ? alpha(theme.palette.primary.main, 0.08) : theme.palette.background.paper,
                                     color: selected ? "primary.main" : "text.primary",
                                     fontSize: "0.8rem",
                                     transition: "background-color 0.15s, border-color 0.15s",
@@ -280,7 +283,7 @@ const AddRecipe = ({ user, onRecipeAdded }) => {
                                 startIcon={<ImageIcon />}
                                 onClick={() => fileInputRef.current?.click()}
                                 disabled={loading}
-                                sx={{ justifyContent: "flex-start", bgcolor: "#fff", py: 1.25, gap: 1 }}
+                                sx={{ justifyContent: "flex-start", bgcolor: "background.paper", py: 1.25, gap: 1 }}
                             >
                                 <Typography noWrap sx={{ fontSize: "0.9rem" }}>
                                     {imageFile ? imageFile.name : "בחירת תמונה"}

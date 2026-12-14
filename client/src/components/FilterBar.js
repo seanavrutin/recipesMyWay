@@ -44,7 +44,7 @@ const FilterBar = ({ categories, selectedCategories, onCategoryChange }) => {
                         color="primary"
                         variant={selected ? "filled" : "outlined"}
                         onClick={() => toggle(category)}
-                        sx={{ ...chipSx, bgcolor: selected ? undefined : "#fff" }}
+                        sx={{ ...chipSx, bgcolor: selected ? undefined : "background.paper" }}
                     />
                 );
             })}

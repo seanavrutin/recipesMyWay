@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Card, CardActionArea, CardContent, Collapse, Typography, IconButton, TextField, Button, Box } from "@mui/material";
+import { Card, CardActionArea, CardContent, Collapse, Typography, IconButton, TextField, Button, Box, useTheme } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { useFontSize } from "../context/FontSizeContext";
@@ -23,6 +23,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
     const [expandedInstructions, setExpandedInstructions] = useState(true); // State for instructions section
     const [expandedNotes, setExpandedNotes] = useState(true); // State for instructions section
     const { fontSize } = useFontSize(); // Get global font size
+    const theme = useTheme(); // plain style={} props below can't take palette names
     const [editMode, setEditMode] = useState(false);
     const [editedText, setEditedText] = useState("");
     const [snackbarOpen, setSnackbarOpen] = useState(false);
@@ -273,10 +274,10 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
     return (
         <Card sx={{ 
             marginBottom: isFullscreen ? "0" : "10px",
-            backgroundColor: isFullscreen ? "#f0f8ff" : "#ffffffb3",
+            backgroundColor: isFullscreen ? "background.default" : "background.paper",
             height: isFullscreen ? "100%" : "auto", // fills the fixed overlay; avoids the iOS 100vh bug
             borderRadius: isFullscreen ? 0 : "12px",
-            boxShadow: isFullscreen ? "none" : "0 1px 3px rgba(0,0,0,0.08)",
+            boxShadow: isFullscreen ? "none" : "0 1px 2px rgba(43, 36, 32, 0.06), 0 2px 8px rgba(43, 36, 32, 0.04)",
             maxWidth: isFullscreen ? "none" : undefined, // Full width for fullscreen
             margin: isFullscreen ? "0" : undefined,
             overflow: "hidden", // No scrolling on card itself; clips the tap ripple
@@ -329,9 +330,10 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                 <Box
                     sx={{
                         flexShrink: 0,
-                        backgroundColor: "#f0f8ff",
+                        backgroundColor: "background.default",
                         pt: "env(safe-area-inset-top)",
-                        borderBottom: "1px solid rgba(0,0,0,0.08)",
+                        borderBottom: 1,
+                        borderColor: "divider",
                         zIndex: 10,
                     }}
                 >
@@ -464,7 +466,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                         <Box
                             sx={{
                                 height: "1px",
-                                backgroundColor: "#bbb",
+                                backgroundColor: "divider",
                                 width: "100%",
                                 borderRadius: "2px",
                             }}
@@ -475,7 +477,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                                 fontSize: fontSize * 1.1 + "px",
                                 fontWeight: "bold",
                                 marginY: "8px",
-                                color: "#333",
+                                color: "text.primary",
                                 userSelect: "none", // Disable text selection
                                 backgroundColor: "transparent", // Remove highlighting effect
                             }}
@@ -485,7 +487,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                         <Box
                             sx={{
                                 height: "1px",
-                                backgroundColor: "#bbb",
+                                backgroundColor: "divider",
                                 width: "100%",
                                 borderRadius: "2px",
                             }}
@@ -498,7 +500,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                                     key={i}
                                     style={{
                                         fontSize: fontSize + "px",
-                                        backgroundColor: "rgba(231, 231, 231, 0.49)", // Slightly darker gray
+                                        backgroundColor: theme.palette.background.subtle,
                                         borderRadius: "8px",
                                         marginBottom: "8px",
                                         padding: "8px 12px",
@@ -514,7 +516,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                                         style={{
                                             width: "10px",
                                             height: "10px",
-                                            border: "1px solid #888",
+                                            border: `1.5px solid ${theme.palette.primary.light}`,
                                             borderRadius: "50%",
                                             display: "inline-block",
                                             flexShrink: 0, // Prevent shrinking of the circle
@@ -539,7 +541,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                         <Box
                             sx={{
                                 height: "1px",
-                                backgroundColor: "#bbb",
+                                backgroundColor: "divider",
                                 width: "100%",
                                 borderRadius: "2px",
                             }}
@@ -550,7 +552,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                                 fontSize: fontSize * 1.1 + "px",
                                 fontWeight: "bold",
                                 marginY: "8px",
-                                color: "#333",
+                                color: "text.primary",
                                 userSelect: "none", // Disable text selection
                                 backgroundColor: "transparent", // Remove highlighting effect
                             }}
@@ -560,7 +562,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                         <Box
                             sx={{
                                 height: "1px",
-                                backgroundColor: "#bbb",
+                                backgroundColor: "divider",
                                 width: "100%",
                                 borderRadius: "2px",
                             }}
@@ -573,7 +575,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                                     key={i}
                                     style={{
                                         fontSize: fontSize + "px",
-                                        backgroundColor: "rgba(231, 231, 231, 0.49)", // Slightly darker gray
+                                        backgroundColor: theme.palette.background.subtle,
                                         borderRadius: "8px",
                                         marginBottom: "8px",
                                         padding: "8px 12px",
@@ -589,14 +591,14 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                                         style={{
                                             width: "20px",
                                             height: "20px",
-                                            border: "1px solid #888",
+                                            border: `1.5px solid ${theme.palette.primary.light}`,
                                             borderRadius: "50%",
                                             display: "inline-flex",
                                             justifyContent: "center",
                                             alignItems: "center",
                                             fontSize: "12px",
                                             fontWeight: "bold",
-                                            color: "#888",
+                                            color: theme.palette.primary.main,
                                             marginRight: "10px", // Add margin between number and text
                                             flexShrink: 0
                                         }}
@@ -622,7 +624,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                             <Box
                                 sx={{
                                     height: "1px",
-                                    backgroundColor: "#bbb",
+                                    backgroundColor: "divider",
                                     width: "100%",
                                     borderRadius: "2px",
                                 }}
@@ -633,7 +635,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                                     fontSize: fontSize * 1.1 + "px",
                                     fontWeight: "bold",
                                     marginY: "8px",
-                                    color: "#333",
+                                    color: "text.primary",
                                     userSelect: "none", // Disable text selection
                                     backgroundColor: "transparent", // Remove highlighting effect
                                 }}
@@ -643,7 +645,7 @@ const RecipeCard = ({ recipeDoc, user, onUpdate, onDelete, isFullscreen = false,
                             <Box
                                 sx={{
                                     height: "1px",
-                                    backgroundColor: "#bbb",
+                                    backgroundColor: "divider",
                                     width: "100%",
                                     borderRadius: "2px",
                                 }}

@@ -6,9 +6,8 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  background-color: #f9f9f9; /* Light soft background */
+  /* background colour and font come from the MUI theme (src/theme.js) via CssBaseline */
   margin: 0;
-  font-family: Arial, sans-serif;
 }
 
 code {

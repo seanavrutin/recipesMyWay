@@ -8,13 +8,22 @@ import { Box, Typography, CircularProgress, Button, Snackbar, Dialog, DialogActi
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import MenuBookIcon from "@mui/icons-material/MenuBook";
+import RestaurantMenuIcon from "@mui/icons-material/RestaurantMenu";
 import MuiAlert from "@mui/material/Alert";
 import Login from "../components/Login";
 import UserMenu from "../components/UserMenu";
 import AddRecipe from "../components/AddRecipe";
 import useBackClose from "../hooks/useBackClose";
 
-const PAGE_BG = "#f0ffff";
+// App wordmark: one font with the rest of the UI, set apart by weight and the accent colour
+const Wordmark = ({ size = "1.9rem" }) => (
+    <Box component="h1" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, m: 0, color: "primary.main" }}>
+        <RestaurantMenuIcon sx={{ fontSize: `calc(${size} * 0.8)` }} />
+        <Box component="span" sx={{ fontSize: size, fontWeight: 800, lineHeight: 1.2, letterSpacing: "-0.02em" }}>
+            מתכונים
+        </Box>
+    </Box>
+);
 
 const categoriesOf = (recipeDocs) => [...new Set(recipeDocs.flatMap((item) => item.recipe.categories || []))];
 
@@ -250,18 +259,10 @@ const HomePage = () => {
     if (!user) {
         return (
             <Box sx={{ padding: "16px", textAlign: "center" }}>
-                <Typography
-                    variant="h4"
-                    gutterBottom
-                    sx={{
-                        fontFamily: "'Rubik Vinyl', cursive",
-                        fontSize: "2.5rem",
-                        direction: "rtl",
-                    }}
-                >
-                    מתכונים
-                </Typography>
-                <Typography variant="h6" sx={{ marginBottom: "16px" }}>
+                <Box sx={{ mt: 4, mb: 2 }}>
+                    <Wordmark size="2.4rem" />
+                </Box>
+                <Typography variant="h6" sx={{ marginBottom: "16px", fontWeight: 400 }}>
                     כדי לראות את המתכונים שלך תתחבר לחשבון:
                 </Typography>
                 <Login />
@@ -295,11 +296,12 @@ const HomePage = () => {
                     position: "sticky",
                     top: 0,
                     zIndex: 10,
-                    bgcolor: PAGE_BG,
+                    bgcolor: "background.default",
                     mx: -1,
                     px: 1,
                     pt: "env(safe-area-inset-top)",
-                    borderBottom: hasRecipes ? "1px solid rgba(0,0,0,0.06)" : "none",
+                    borderBottom: hasRecipes ? 1 : 0,
+                    borderColor: "divider",
                 }}
             >
                 <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", py: 0.5 }}>
@@ -309,16 +311,7 @@ const HomePage = () => {
                         fullscreenMode={fullscreenMode}
                         setFullscreenMode={updateFullscreenMode}
                     />
-                    <Typography
-                        component="h1"
-                        sx={{
-                            fontFamily: "'Rubik Vinyl', cursive",
-                            fontSize: "2.2rem",
-                            lineHeight: 1.2,
-                        }}
-                    >
-                        מתכונים
-                    </Typography>
+                    <Wordmark />
                     {/* Spacer that balances the avatar so the title stays centred */}
                     <Box sx={{ width: 52 }} />
                 </Box>
@@ -417,7 +410,7 @@ const HomePage = () => {
                         left: 0,
                         right: 0,
                         bottom: 0,
-                        backgroundColor: "#f0f8ff",
+                        bgcolor: "background.default",
                         zIndex: 1300,
                         overflow: "hidden",
                         animation: "slideIn 0.3s ease-out",

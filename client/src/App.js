@@ -1,23 +1,16 @@
 import React from "react";
 import HomePage from "./pages/HomePage";
-import { createTheme, ThemeProvider, CssBaseline } from "@mui/material";
+import { ThemeProvider, CssBaseline } from "@mui/material";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import Background from "./components/Background";
 import { FontSizeProvider } from "./context/FontSizeContext";
 import FontSizeController from "./components/FontSizeController";
 import { GoogleOAuthProvider } from "@react-oauth/google"; // Import Google OAuth Provider
-import "@fontsource/rubik-vinyl";
+import "@fontsource-variable/rubik";
+import theme from "./theme";
 
 import { CacheProvider } from "@emotion/react";
 import createCache from "@emotion/cache";
 import StylisPluginRTL from "stylis-plugin-rtl";
-
-const theme = createTheme({
-    direction: "rtl", // Set direction to Right-To-Left
-    typography: {
-        fontFamily: "Calibri, sans-serif",
-      },
-});
 
 const rtlCache = createCache({
     key: "mui-rtl",
@@ -42,7 +35,6 @@ function App() {
                                     element={
                                         <div dir="rtl">
                                             {/* <FontSizeController /> */}
-                                            <Background />
                                             <HomePage />
                                         </div>
                                     }
